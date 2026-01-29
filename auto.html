@@ -1,0 +1,171 @@
+<!-- auto.html (FULL FILE) -->
+<!DOCTYPE html>
+<html lang="ka" data-page="autopays">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ავტომატური გადახდები</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-left">
+      <a class="bank-logo" href="index.html" aria-label="Back to Utilities">
+        <span class="bank-logo-mark">B</span>
+        <span class="bank-logo-text">Bank</span>
+      </a>
+    </div>
+
+    <div class="header-right">
+      <div class="user-chip" title="Authorized user">
+        <span class="user-icon" aria-hidden="true">👤</span>
+        <span class="username" id="usernameText">nicolo</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div class="page-title row between">
+      <div>
+        <h1>ავტომატური გადახდები</h1>
+        <p class="muted">შექმენი, ჩართე/გამორთე და დაარედაქტირე ავტომატური გადახდები</p>
+      </div>
+      <button class="btn primary" id="btnCreateAuto">ავტომატური გადახდის შექმნა</button>
+    </div>
+
+    <section class="grid" id="autosGrid">
+      <!-- cards injected by JS -->
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="footer-inner">
+      <span class="muted">© 2026 Bank • Utility Payments</span>
+    </div>
+  </footer>
+
+  <!-- Create/Edit Auto Modal -->
+  <div class="modal-backdrop hidden" id="autoModalBackdrop" aria-hidden="true"></div>
+  <div class="modal hidden" id="autoModal" role="dialog" aria-modal="true" aria-labelledby="autoModalTitle">
+    <div class="modal-header">
+      <h2 id="autoModalTitle">ავტომატური გადახდის შექმნა</h2>
+      <button class="icon-btn" id="autoModalClose" aria-label="Close">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="field">
+          <label for="autoName">გადახდის სახელი</label>
+          <input id="autoName" type="text" placeholder="ავტომატური გადახდა" autocomplete="off" />
+          <div class="hint">სავალდებულოა</div>
+        </div>
+
+        <div class="field">
+          <label for="autoAccount">ანგარიში (სადან ჩამოიჭრას)</label>
+          <select id="autoAccount">
+            <option value="">აირჩიე ანგარიში</option>
+          </select>
+          <div class="hint">სავალდებულოა</div>
+        </div>
+
+        <div class="field">
+          <label for="autoCategory">კატეგორია</label>
+          <select id="autoCategory">
+            <option value="">აირჩიე კატეგორია</option>
+          </select>
+          <div class="hint">სავალდებულოა</div>
+        </div>
+
+        <div class="field">
+          <label for="autoProvider">პროვაიდერი</label>
+          <select id="autoProvider" disabled>
+            <option value="">აირჩიე პროვაიდერი</option>
+          </select>
+          <div class="hint">სავალდებულოა</div>
+        </div>
+
+        <div class="field">
+          <label for="autoSubscriber">აბონენტის ნომერი</label>
+          <input id="autoSubscriber" type="text" placeholder="მაგ: 123456789" inputmode="numeric" autocomplete="off" />
+          <div class="hint">სავალდებულოა — დადასტურდება პროვაიდერთან</div>
+        </div>
+
+        <div class="field">
+          <label>თანხის ტიპი</label>
+          <div class="segmented" role="tablist" aria-label="Amount Mode">
+            <button class="seg active" id="autoAmountBill" type="button" aria-pressed="true">
+              დავალიანების მიხედვით
+            </button>
+            <button class="seg" id="autoAmountFixed" type="button" aria-pressed="false">
+              ნაგულისხმევი თანხა
+            </button>
+          </div>
+
+          <div class="row gap mt-8">
+            <input id="autoFixedAmount" type="number" min="0" step="1" placeholder="ფიქსირებული თანხა" disabled />
+          </div>
+          <div class="hint" id="autoValidateHint"></div>
+        </div>
+
+        <div class="field">
+          <label>აირჩიეთ გადახდის დღე</label>
+          <div class="row gap">
+            <input id="autoDay" type="number" min="1" max="28" placeholder="დღე" />
+          </div>
+          <div class="hint">აირჩიეთ 1-28.</div>
+        </div>
+
+        <div class="field">
+          <label for="autoTime">აირჩიეთ დრო</label>
+          <input id="autoTime" type="time" />
+          <div class="hint">სავალდებულოა</div>
+        </div>
+
+
+        <div class="field">
+          <label>Insufficient funds</label>
+          <div class="stack gap">
+            <label class="radio">
+              <input type="radio" name="insFunds" value="dont_pay" checked />
+              <span>Do not pay if insufficient balance</span>
+            </label>
+            <label class="radio">
+              <input type="radio" name="insFunds" value="use_credit" />
+              <span>Use credit option</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="field full">
+          <div class="status-box hidden" id="autoStatusBox"></div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="field full">
+          <label class="row between">
+            <span>Status</span>
+            <span class="row gap">
+              <span class="muted small">Inactive</span>
+              <label class="switch">
+                <input type="checkbox" id="autoEnabledToggle" />
+                <span class="slider"></span>
+              </label>
+              <span class="muted small">Active</span>
+            </span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn" id="autoCancelBtn">გაუქმება</button>
+      <button class="btn primary" id="autoSaveBtn" disabled>შენახვა</button>
+    </div>
+  </div>
+
+  <div class="toast-host" id="toastHost" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

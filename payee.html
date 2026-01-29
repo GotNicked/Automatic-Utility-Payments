@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ka" data-page="templates">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>შაბლონები</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-left">
+      <a class="bank-logo" href="index.html" aria-label="Back to Utilities">
+        <span class="bank-logo-mark">B</span>
+        <span class="bank-logo-text">Bank</span>
+      </a>
+    </div>
+
+    <div class="header-right">
+      <div class="user-chip" title="Authorized user">
+        <span class="user-icon" aria-hidden="true">👤</span>
+        <span class="username" id="usernameText">nicolo</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div class="page-title row between">
+      <div>
+        <h1>შაბლონები</h1>
+        <p class="muted">ჩემი შაბლონები</p>
+      </div>
+      <button class="btn primary" id="btnCreateTemplate">შაბლონის შექმნა</button>
+    </div>
+
+    <section class="grid" id="templatesGrid">
+      <!-- cards injected by JS -->
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="footer-inner">
+      <span class="muted">© 2026 Bank • Utility Payments</span>
+    </div>
+  </footer>
+
+  <!-- Create/Edit Template Modal -->
+  <div class="modal-backdrop hidden" id="templateModalBackdrop" aria-hidden="true"></div>
+  <div class="modal hidden" id="templateModal" role="dialog" aria-modal="true" aria-labelledby="templateModalTitle">
+    <div class="modal-header">
+      <h2 id="templateModalTitle">შაბლონის შექმნა</h2>
+      <button class="icon-btn" id="templateModalClose" aria-label="Close">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="field">
+          <label for="tplName">შაბლონის სახელი</label>
+          <input id="tplName" type="text" placeholder="შაბლონი" autocomplete="off" />
+          <div class="hint">სავალდებულოა</div>
+        </div>
+
+        <div class="field">
+          <label for="tplCategory">კატეგორია</label>
+          <select id="tplCategory">
+            <option value="">აირჩიე კატეგორია</option>
+          </select>
+          <div class="hint">სავალდებულოა</div>
+        </div>
+
+        <div class="field">
+          <label for="tplProvider">პროვაიდერი</label>
+          <select id="tplProvider" disabled>
+            <option value="">აირჩიე პროვაიდერი</option>
+          </select>
+          <div class="hint">სავალდებულოა</div>
+        </div>
+
+        <div class="field">
+          <label for="tplSubscriber">აბონენტის ნომერი</label>
+          <input id="tplSubscriber" type="text" placeholder="მაგ: 123456789" inputmode="numeric" autocomplete="off" />
+          <div class="hint">სავალდებულოა — დადასტურდება პროვაიდერთან</div>
+        </div>
+
+        <div class="field">
+          <label>ნაგულისხმევი თანხა</label>
+
+          <div class="row gap">
+            <label class="switch">
+              <input type="checkbox" id="tplFixedToggle" />
+              <span class="slider"></span>
+            </label>
+            <div class="stack">
+              <div class="small"><strong>Fixed amount</strong></div>
+              <div class="muted small">გამორთულია: თანხას ყოველ ჯერზე შეიყვან</div>
+            </div>
+          </div>
+
+          <div class="row gap mt-8">
+            <input id="tplFixedAmount" type="number" placeholder="ფიქსირებული თანხა" min="0" step="1" disabled />
+          </div>
+
+          
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="field full">
+          <div class="status-box hidden" id="tplStatusBox"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn" id="tplCancelBtn">გაუქმება</button>
+      <button class="btn primary" id="tplSaveBtn" disabled>შენახვა</button>
+    </div>
+  </div>
+
+  <!-- Pay Modal (from template) -->
+  <div class="modal-backdrop hidden" id="payModalBackdrop" aria-hidden="true"></div>
+  <div class="modal hidden" id="payModal" role="dialog" aria-modal="true" aria-labelledby="payModalTitle">
+    <div class="modal-header">
+      <h2 id="payModalTitle">გადახდა შაბლონიდან</h2>
+      <button class="icon-btn" id="payModalClose" aria-label="Close">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="stack gap">
+        <div class="info-line">
+          <span class="muted">შაბლონი:</span> <strong id="payTplName"></strong>
+        </div>
+        <div class="info-line">
+          <span class="muted">პროვაიდერი:</span> <strong id="payTplProvider"></strong>
+        </div>
+        <div class="info-line">
+          <span class="muted">აბონენტი:</span> <strong id="payTplSubscriberMask"></strong>
+        </div>
+
+        <div class="field">
+          <label for="payAmount">თანხის ოდენობა</label>
+          <input id="payAmount" type="number" min="0" step="1" placeholder="შეიყვანე თანხა" />
+          <div class="hint" id="payHint">თუ თანხა 0-ია ან ნაკლებია — გადახდა დაიბლოკება</div>
+        </div>
+
+        <div class="status-box hidden" id="payStatusBox"></div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn" id="payCancelBtn">გაუქმება</button>
+      <button class="btn primary" id="payBtn" disabled>გადახდა</button>
+    </div>
+  </div>
+
+  <div class="toast-host" id="toastHost" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
